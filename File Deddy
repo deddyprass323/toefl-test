@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEFL ITP Prediction Test - Karyawan</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            padding: 12px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #f0f8ff;
+            border-color: var(--secondary);
+        }
+        
+        .option.selected {
+            background-color: #e1f0ff;
+            border-color: var(--secondary);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .timer {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: var(--accent);
+        }
+        
+        .results {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        
+        .score-breakdown {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .breakdown-item {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            min-width: 200px;
+        }
+        
+        .breakdown-title {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .breakdown-score {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .analysis {
+            text-align: left;
+            max-width: 800px;
+            margin: 30px auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .analysis h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .analysis p {
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .instructions {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .instructions h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .passing-grade {
+            background-color: #e8f6f3;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid var(--success);
+        }
+        
+        .level-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .level-marker {
+            text-align: center;
+            width: 33.33%;
+            padding: 10px;
+        }
+        
+        .level-marker.active {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .level-bar {
+            height: 10px;
+            background: linear-gradient(to right, #e74c3c, #f39c12, #2ecc71);
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .level-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+            
+            .score-breakdown {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">TOEFL ITP Prediction Test</div>
+            <div class="subtitle">Pengukuran Kemampuan Bahasa Inggris Dasar untuk Karyawan</div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Introduction Section -->
+        <div id="intro-section" class="section active">
+            <h2 class="section-title">Selamat Datang di TOEFL ITP Prediction Test</h2>
+            <div class="instructions">
+                <h3>Instruksi Test</h3>
+                <ul>
+                    <li>Test ini terdiri dari tiga bagian: Listening, Structure, dan Reading</li>
+                    <li>Total waktu test: 55 menit</li>
+                    <li>Listening: 30 soal, 15 menit</li>
+                    <li>Structure: 30 soal, 15 menit</li>
+                    <li>Reading: 25 soal, 25 menit</li>
+                    <li>Jawab semua pertanyaan sebaik mungkin</li>
+                    <li>Tidak dapat kembali ke bagian sebelumnya setelah selesai</li>
+                    <li>Hasil akan ditampilkan di akhir test</li>
+                </ul>
+            </div>
+            <div class="passing-grade">
+                <h3>Standar Kelulusan</h3>
+                <p>Passing grade untuk kemampuan dasar karyawan: <strong>420</strong></p>
+                <div class="level-indicator">
+                    <div class="level-bar"></div>
+                </div>
+                <div class="level-labels">
+                    <span>310-420 (Dasar)</span>
+                    <span>420-480 (Menengah Bawah)</span>
+                    <span>480+ (Menengah Atas)</span>
+                </div>
+            </div>
+            <div class="navigation">
+                <button id="start-btn">Mulai Test</button>
+            </div>
+        </div>
+        
+        <!-- Listening Section -->
+        <div id="listening-section" class="section">
+            <h2 class="section-title">Listening Comprehension</h2>
+            <div class="timer" id="listening-timer">Waktu: 15:00</div>
+            <div id="listening-questions">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+            <div class="navigation">
+                <button id="listening-next">Bagian Selanjutnya</button>
+            </div>
+        </div>
+        
+        <!-- Structure Section -->
+        <div id="structure-section" class="section">
+            <h2 class="section-title">Structure & Written Expression</h2>
+            <div class="timer" id="structure-timer">Waktu: 15:00</div>
+            <div id="structure-questions">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+            <div class="navigation">
+                <button id="structure-prev">Bagian Sebelumnya</button>
+                <button id="structure-next">Bagian Selanjutnya</button>
+            </div>
+        </div>
+        
+        <!-- Reading Section -->
+        <div id="reading-section" class="section">
+            <h2 class="section-title">Reading Comprehension</h2>
+            <div class="timer" id="reading-timer">Waktu: 25:00</div>
+            <div id="reading-questions">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+            <div class="navigation">
+                <button id="reading-prev">Bagian Sebelumnya</button>
+                <button id="reading-submit">Selesaikan Test</button>
+            </div>
+        </div>
+        
+        <!-- Results Section -->
+        <div id="results-section" class="section">
+            <div class="results">
+                <h2 class="section-title">Hasil TOEFL ITP Prediction Test</h2>
+                <div class="score" id="total-score">0</div>
+                <p>Berdasarkan performa Anda dalam test ini</p>
+                
+                <div class="score-breakdown">
+                    <div class="breakdown-item">
+                        <div class="breakdown-title">Listening</div>
+                        <div class="breakdown-score" id="listening-score">0</div>
+                    </div>
+                    <div class="breakdown-item">
+                        <div class="breakdown-title">Structure</div>
+                        <div class="breakdown-score" id="structure-score">0</div>
+                    </div>
+                    <div class="breakdown-item">
+                        <div class="breakdown-title">Reading</div>
+                        <div class="breakdown-score" id="reading-score">0</div>
+                    </div>
+                </div>
+                
+                <div class="level-indicator">
+                    <div class="level-bar">
+                        <div class="progress" id="score-progress"></div>
+                    </div>
+                </div>
+                <div class="level-labels">
+                    <span id="level-a2">310-420 (Dasar)</span>
+                    <span id="level-b1">420-480 (Menengah Bawah)</span>
+                    <span id="level-b2">480+ (Menengah Atas)</span>
+                </div>
+                
+                <div class="analysis">
+                    <h3>Analisis Performa</h3>
+                    <div id="performance-analysis">
+                        <!-- Analysis will be inserted here -->
+                    </div>
+                </div>
+                
+                <div class="navigation">
+                    <button id="pdf-btn">Download Hasil (PDF)</button>
+                    <button id="retake-btn">Ulangi Test</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Konversi skor ITP
+        const SCORE_CONVERSION = {
+            listening: [
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+                41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+                51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
+                61, 62, 63, 64, 65, 66, 67, 68
+            ],
+            structure: [
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+                41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+                51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
+                61, 62, 63, 64, 65, 66, 67, 68
+            ],
+            reading: [
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+                41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+                51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
+                61, 62, 63, 64, 65, 66, 67, 68
+            ]
+        };
+
+        // Questions database
+        const questions = {
+            listening: [
+                {
+                    id: 1,
+                    audioText: "Man: Could you please send the report to Mr. Johnson's office by 3 PM? Woman: Sure, I'll make sure it gets there on time.",
+                    question: "What does the man ask the woman to do?",
+                    options: [
+                        "Call Mr. Johnson",
+                        "Send a report",
+                        "Go to the office at 3 PM",
+                        "Prepare a meeting"
+                    ],
+                    correct: 1
+                },
+                {
+                    id: 2,
+                    audioText: "Woman: The meeting has been moved from Conference Room A to Conference Room B. Man: Thanks for letting me know. What time is it now?",
+                    question: "What has changed about the meeting?",
+                    options: [
+                        "The time",
+                        "The date",
+                        "The location",
+                        "The participants"
+                    ],
+                    correct: 2
+                },
+                {
+                    id: 3,
+                    audioText: "Man: Did you finish the presentation for the client meeting tomorrow? Woman: Almost, I just need to add the sales figures from the last quarter.",
+                    question: "What does the woman still need to do?",
+                    options: [
+                        "Schedule the meeting",
+                        "Contact the client",
+                        "Add sales figures",
+                        "Print the presentation"
+                    ],
+                    correct: 2
+                },
+                // Add more listening questions up to 30
+            ],
+            structure: [
+                {
+                    id: 1,
+                    text: "The manager, along with his team, _____ working on the project.",
+                    options: ["is", "are", "were", "have been"],
+                    correct: 0
+                },
+                {
+                    id: 2,
+                    text: "If I _____ you, I would take that job offer.",
+                    options: ["am", "was", "were", "would be"],
+                    correct: 2
+                },
+                {
+                    id: 3,
+                    text: "She _____ to the conference last week.",
+                    options: ["go", "goes", "went", "has gone"],
+                    correct: 2
+                },
+                // Add more structure questions up to 30
+            ],
+            reading: [
+                {
+                    id: 1,
+                    passage: "To: All Staff\nFrom: Management\nSubject: Office Renovation\n\nPlease be informed that the third floor will undergo renovation starting next Monday. The work is expected to take two weeks. During this time, employees who normally work on the third floor should use the temporary workspace on the second floor. We apologize for any inconvenience and appreciate your cooperation.",
+                    questions: [
+                        {
+                            text: "What is the main purpose of this memo?",
+                            options: [
+                                "To announce a new policy",
+                                "To inform about office renovation",
+                                "To introduce new staff",
+                                "To schedule a meeting"
+                            ],
+                            correct: 1
+                        },
+                        {
+                            text: "How long will the renovation take?",
+                            options: [
+                                "One week",
+                                "Two weeks",
+                                "One month",
+                                "Not specified"
+                            ],
+                            correct: 1
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    passage: "The company's annual performance review will take place next month. All employees are required to complete their self-assessment forms by Friday. These forms are available on the company intranet. Please schedule a meeting with your supervisor to discuss your performance and goals for the coming year.",
+                    questions: [
+                        {
+                            text: "What should employees do by Friday?",
+                            options: [
+                                "Meet with their supervisor",
+                                "Complete self-assessment forms",
+                                "Set goals for next year",
+                                "Review company performance"
+                            ],
+                            correct: 1
+                        },
+                        {
+                            text: "Where can employees find the forms?",
+                            options: [
+                                "In the HR office",
+                                "On the company intranet",
+                                "From their supervisor",
+                                "In the email attachment"
+                            ],
+                            correct: 1
+                        }
+                    ]
+                },
+                // Add more reading passages and questions up to 25 questions total
+            ]
+        };
+
+        // Generate more questions to meet the required count
+        function generateAdditionalQuestions() {
+            // Generate additional listening questions (simplified for demo)
+            for (let i = questions.listening.length + 1; i <= 30; i++) {
+                questions.listening.push({
+                    id: i,
+                    audioText: `Sample listening question ${i}. Man: Please remember to submit your timesheets by Friday. Woman: I will make sure to do that.`,
+                    question: `What is the main instruction in conversation ${i}?`,
+                    options: [
+                        "Attend a meeting",
+                        "Submit timesheets",
+                        "Complete a project",
+                        "Contact HR"
+                    ],
+                    correct: 1
+                });
+            }
+
+            // Generate additional structure questions
+            for (let i = questions.structure.length + 1; i <= 30; i++) {
+                questions.structure.push({
+                    id: i,
+                    text: `Sample structure question ${i}. The new software _____ installed on all computers by the IT department.`,
+                    options: ["is", "are", "were", "have been"],
+                    correct: 0
+                });
+            }
+
+            // Generate additional reading questions
+            let readingQuestionCount = 0;
+            questions.reading.forEach(passage => {
+                readingQuestionCount += passage.questions.length;
+            });
+
+            while (readingQuestionCount < 25) {
+                const newPassage = {
+                    id: questions.reading.length + 1,
+                    passage: `Sample reading passage ${questions.reading.length + 1}. The company will be closed on Monday for a public holiday. All employees will receive paid time off. Normal operations will resume on Tuesday.`,
+                    questions: [
+                        {
+                            text: `What is the reason for the company closure in passage ${questions.reading.length + 1}?`,
+                            options: [
+                                "Renovation",
+                                "Public holiday",
+                                "Staff training",
+                                "System maintenance"
+                            ],
+                            correct: 1
+                        },
+                        {
+                            text: `When will normal operations resume?`,
+                            options: [
+                                "Monday",
+                                "Tuesday",
+                                "Wednesday",
+                                "Thursday"
+                            ],
+                            correct: 1
+                        }
+                    ]
+                };
+                questions.reading.push(newPassage);
+                readingQuestionCount += 2;
+            }
+        }
+
+        // Application state
+        let state = {
+            currentSection: 'intro',
+            answers: {
+                listening: [],
+                structure: [],
+                reading: []
+            },
+            timers: {
+                listening: 15 * 60, // 15 minutes in seconds
+                structure: 15 * 60, // 15 minutes in seconds
+                reading: 25 * 60    // 25 minutes in seconds
+            },
+            timerIntervals: {}
+        };
+
+        // DOM elements
+        const sections = {
+            intro: document.getElementById('intro-section'),
+            listening: document.getElementById('listening-section'),
+            structure: document.getElementById('structure-section'),
+            reading: document.getElementById('reading-section'),
+            results: document.getElementById('results-section')
+        };
+
+        const buttons = {
+            start: document.getElementById('start-btn'),
+            listeningNext: document.getElementById('listening-next'),
+            structurePrev: document.getElementById('structure-prev'),
+            structureNext: document.getElementById('structure-next'),
+            readingPrev: document.getElementById('reading-prev'),
+            readingSubmit: document.getElementById('reading-submit'),
+            pdf: document.getElementById('pdf-btn'),
+            retake: document.getElementById('retake-btn')
+        };
+
+        // Initialize the application
+        function init() {
+            generateAdditionalQuestions();
+            renderListeningQuestions();
+            renderStructureQuestions();
+            renderReadingQuestions();
+            
+            // Event listeners
+            buttons.start.addEventListener('click', () => showSection('listening'));
+            buttons.listeningNext.addEventListener('click', () => showSection('structure'));
+            buttons.structurePrev.addEventListener('click', () => showSection('listening'));
+            buttons.structureNext.addEventListener('click', () => showSection('reading'));
+            buttons.readingPrev.addEventListener('click', () => showSection('structure'));
+            buttons.readingSubmit.addEventListener('click', calculateResults);
+            buttons.pdf.addEventListener('click', generatePDF);
+            buttons.retake.addEventListener('click', resetTest);
+            
+            // Start timers when sections are shown
+            document.getElementById('listening-section').addEventListener('sectionShown', startListeningTimer);
+            document.getElementById('structure-section').addEventListener('sectionShown', startStructureTimer);
+            document.getElementById('reading-section').addEventListener('sectionShown', startReadingTimer);
+        }
+
+        // Show a specific section
+        function showSection(sectionName) {
+            // Hide all sections
+            Object.values(sections).forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show the requested section
+            sections[sectionName].classList.add('active');
+            
+            // Trigger custom event for section shown
+            sections[sectionName].dispatchEvent(new Event('sectionShown'));
+            
+            state.currentSection = sectionName;
+        }
+
+        // Render listening questions
+        function renderListeningQuestions() {
+            const container = document.getElementById('listening-questions');
+            container.innerHTML = '';
+            
+            questions.listening.forEach((q, index) => {
+                const questionEl = document.createElement('div');
+                questionEl.className = 'question';
+                questionEl.innerHTML = `
+                    <div class="question-text">${index + 1}. <strong>Audio:</strong> ${q.audioText}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((option, optIndex) => `
+                            <div class="option" data-question="${q.id}" data-option="${optIndex}">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionEl);
+            });
+            
+            // Add event listeners to options
+            container.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionId = parseInt(this.getAttribute('data-question'));
+                    const optionIndex = parseInt(this.getAttribute('data-option'));
+                    
+                    // Remove selected class from all options in this question
+                    this.parentNode.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Save answer
+                    state.answers.listening[questionId - 1] = optionIndex;
+                });
+            });
+        }
+
+        // Render structure questions
+        function renderStructureQuestions() {
+            const container = document.getElementById('structure-questions');
+            container.innerHTML = '';
+            
+            questions.structure.forEach((q, index) => {
+                const questionEl = document.createElement('div');
+                questionEl.className = 'question';
+                questionEl.innerHTML = `
+                    <div class="question-text">${index + 1}. ${q.text}</div>
+                    <div class="options">
+                        ${q.options.map((option, optIndex) => `
+                            <div class="option" data-question="${q.id}" data-option="${optIndex}">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionEl);
+            });
+            
+            // Add event listeners to options
+            container.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionId = parseInt(this.getAttribute('data-question'));
+                    const optionIndex = parseInt(this.getAttribute('data-option'));
+                    
+                    // Remove selected class from all options in this question
+                    this.parentNode.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Save answer
+                    state.answers.structure[questionId - 1] = optionIndex;
+                });
+            });
+        }
+
+        // Render reading questions
+        function renderReadingQuestions() {
+            const container = document.getElementById('reading-questions');
+            container.innerHTML = '';
+            
+            let questionNumber = 1;
+            questions.reading.forEach((passage, passageIndex) => {
+                const passageEl = document.createElement('div');
+                passageEl.className = 'question';
+                passageEl.innerHTML = `
+                    <div class="passage">
+                        <p><strong>Passage ${passageIndex + 1}:</strong> ${passage.passage}</p>
+                    </div>
+                `;
+                
+                passage.questions.forEach((q, qIndex) => {
+                    const questionEl = document.createElement('div');
+                    questionEl.className = 'question';
+                    questionEl.innerHTML = `
+                        <div class="question-text">${questionNumber}. ${q.text}</div>
+                        <div class="options">
+                            ${q.options.map((option, optIndex) => `
+                                <div class="option" data-passage="${passage.id}" data-question="${qIndex}" data-option="${optIndex}">
+                                    ${option}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    passageEl.appendChild(questionEl);
+                    questionNumber++;
+                });
+                
+                container.appendChild(passageEl);
+            });
+            
+            // Add event listeners to options
+            container.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const passageId = parseInt(this.getAttribute('data-passage'));
+                    const questionIndex = parseInt(this.getAttribute('data-question'));
+                    const optionIndex = parseInt(this.getAttribute('data-option'));
+                    
+                    // Remove selected class from all options in this question
+                    this.parentNode.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Save answer
+                    const answerIndex = questions.reading.findIndex(p => p.id === passageId);
+                    if (!state.answers.reading[answerIndex]) {
+                        state.answers.reading[answerIndex] = [];
+                    }
+                    state.answers.reading[answerIndex][questionIndex] = optionIndex;
+                });
+            });
+        }
+
+        // Timer functions
+        function startListeningTimer() {
+            startTimer('listening', state.timers.listening);
+        }
+
+        function startStructureTimer() {
+            startTimer('structure', state.timers.structure);
+        }
+
+        function startReadingTimer() {
+            startTimer('reading', state.timers.reading);
+        }
+
+        function startTimer(section, duration) {
+            // Clear any existing timer for this section
+            if (state.timerIntervals[section]) {
+                clearInterval(state.timerIntervals[section]);
+            }
+            
+            const timerElement = document.getElementById(`${section}-timer`);
+            let timeLeft = duration;
+            
+            state.timerIntervals[section] = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                timerElement.textContent = `Waktu: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(state.timerIntervals[section]);
+                    // Auto-advance to next section when time is up
+                    if (section === 'listening') showSection('structure');
+                    else if (section === 'structure') showSection('reading');
+                    else if (section === 'reading') calculateResults();
+                } else {
+                    timeLeft--;
+                }
+            }, 1000);
+        }
+
+        // Calculate results
+        function calculateResults() {
+            // Stop all timers
+            Object.values(state.timerIntervals).forEach(interval => {
+                clearInterval(interval);
+            });
+            
+            // Calculate scores for each section
+            const listeningScore = calculateListeningScore();
+            const structureScore = calculateStructureScore();
+            const readingScore = calculateReadingScore();
+            
+            // Calculate total score (TOEFL ITP scale: 310-677)
+            const totalScore = listeningScore + structureScore + readingScore;
+            
+            // Display scores
+            document.getElementById('listening-score').textContent = listeningScore;
+            document.getElementById('structure-score').textContent = structureScore;
+            document.getElementById('reading-score').textContent = readingScore;
+            document.getElementById('total-score').textContent = totalScore;
+            
+            // Update progress bar
+            const minScore = 310;
+            const maxScore = 677;
+            const passingGrade = 420;
+            const progressPercentage = ((totalScore - minScore) / (maxScore - minScore)) * 100;
+            document.getElementById('score-progress').style.width = `${progressPercentage}%`;
+            
+            // Highlight current level
+            document.querySelectorAll('.level-labels span').forEach(span => {
+                span.classList.remove('active');
+            });
+            
+            if (totalScore >= 480) {
+                document.getElementById('level-b2').classList.add('active');
+            } else if (totalScore >= 420) {
+                document.getElementById('level-b1').classList.add('active');
+            } else {
+                document.getElementById('level-a2').classList.add('active');
+            }
+            
+            // Generate performance analysis
+            generatePerformanceAnalysis(listeningScore, structureScore, readingScore, totalScore);
+            
+            // Show results section
+            showSection('results');
+        }
+
+        // Calculate listening score
+        function calculateListeningScore() {
+            let correct = 0;
+            
+            questions.listening.forEach((q, index) => {
+                if (state.answers.listening[index] === q.correct) {
+                    correct++;
+                }
+            });
+            
+            // Convert to TOEFL ITP scaled score (31-68)
+            const percentage = correct / questions.listening.length;
+            const rawIndex = Math.min(Math.floor(percentage * SCORE_CONVERSION.listening.length), SCORE_CONVERSION.listening.length - 1);
+            return SCORE_CONVERSION.listening[rawIndex];
+        }
+
+        // Calculate structure score
+        function calculateStructureScore() {
+            let correct = 0;
+            
+            questions.structure.forEach((q, index) => {
+                if (state.answers.structure[index] === q.correct) {
+                    correct++;
+                }
+            });
+            
+            // Convert to TOEFL ITP scaled score (31-68)
+            const percentage = correct / questions.structure.length;
+            const rawIndex = Math.min(Math.floor(percentage * SCORE_CONVERSION.structure.length), SCORE_CONVERSION.structure.length - 1);
+            return SCORE_CONVERSION.structure[rawIndex];
+        }
+
+        // Calculate reading score
+        function calculateReadingScore() {
+            let correct = 0;
+            let total = 0;
+            
+            questions.reading.forEach((passage, pIndex) => {
+                passage.questions.forEach((q, qIndex) => {
+                    total++;
+                    if (state.answers.reading[pIndex] && 
+                        state.answers.reading[pIndex][qIndex] === q.correct) {
+                        correct++;
+                    }
+                });
+            });
+            
+            // Convert to TOEFL ITP scaled score (31-68)
+            const percentage = correct / total;
+            const rawIndex = Math.min(Math.floor(percentage * SCORE_CONVERSION.reading.length), SCORE_CONVERSION.reading.length - 1);
+            return SCORE_CONVERSION.reading[rawIndex];
+        }
+
+        // Generate performance analysis
+        function generatePerformanceAnalysis(listeningScore, structureScore, readingScore, totalScore) {
+            const analysisContainer = document.getElementById('performance-analysis');
+            let analysisHTML = '';
+            
+            // Overall assessment
+            analysisHTML += `<p><strong>Skor Total: ${totalScore}/677</strong></p>`;
+            
+            if (totalScore >= 480) {
+                analysisHTML += `<p><strong>Tingkat: Menengah Atas (B2)</strong></p>`;
+                analysisHTML += `<p>Kemampuan bahasa Inggris Anda cukup untuk lingkungan profesional. Anda dapat memahami instruksi kompleks dan berkomunikasi efektif dalam berbagai situasi kerja.</p>`;
+            } else if (totalScore >= 420) {
+                analysisHTML += `<p><strong>Tingkat: Menengah Bawah (B1)</strong></p>`;
+                analysisHTML += `<p>Anda memiliki kemampuan dasar yang memadai untuk lingkungan kerja. Anda dapat memahami poin utama dari komunikasi sehari-hari, namun mungkin membutuhkan klarifikasi untuk instruksi yang lebih kompleks.</p>`;
+            } else {
+                analysisHTML += `<p><strong>Tingkat: Dasar (A2)</strong></p>`;
+                analysisHTML += `<p>Kemampuan bahasa Inggris Anda masih terbatas. Anda mungkin mengalami kesulitan dalam memahami instruksi lisan dan tertulis di lingkungan kerja.</p>`;
+            }
+            
+            // Section-specific feedback
+            analysisHTML += `<h4>Analisis Per Bagian:</h4>`;
+            
+            // Listening feedback
+            analysisHTML += `<p><strong>Listening (${listeningScore}):</strong> `;
+            if (listeningScore >= 55) {
+                analysisHTML += `Kemampuan mendengar Anda baik. Anda dapat memahami percakapan kerja sehari-hari dan instruksi lisan dengan baik.`;
+            } else if (listeningScore >= 45) {
+                analysisHTML += `Kemampuan mendengar Anda cukup. Anda memahami sebagian besar percakapan kerja, tetapi mungkin kesulitan dengan aksen atau kecepatan bicara yang tinggi.`;
+            } else {
+                analysisHTML += `Kemampuan mendengar perlu ditingkatkan. Anda mungkin kesulitan memahami instruksi lisan, pengarahan dari atasan, atau mengikuti percakapan kerja.`;
+            }
+            analysisHTML += `</p>`;
+            
+            // Structure feedback
+            analysisHTML += `<p><strong>Structure (${structureScore}):</strong> `;
+            if (structureScore >= 55) {
+                analysisHTML += `Pemahaman tata bahasa Anda kuat. Anda dapat menulis email formal dan dokumen kerja dengan struktur yang benar.`;
+            } else if (structureScore >= 45) {
+                analysisHTML += `Pemahaman tata bahasa Anda cukup. Anda membuat beberapa kesalahan dalam penulisan tetapi umumnya dapat menyampaikan pesan dengan jelas.`;
+            } else {
+                analysisHTML += `Pemahaman tata bahasa perlu ditingkatkan. Anda akan mengalami kesulitan dalam menulis email formal, laporan, atau memahami dokumen teknis.`;
+            }
+            analysisHTML += `</p>`;
+            
+            // Reading feedback
+            analysisHTML += `<p><strong>Reading (${readingScore}):</strong> `;
+            if (readingScore >= 55) {
+                analysisHTML += `Kemampuan membaca Anda baik. Anda dapat memahami memo, panduan kerja, dan dokumen tertulis dengan efektif.`;
+            } else if (readingScore >= 45) {
+                analysisHTML += `Kemampuan membaca Anda cukup. Anda memahami teks kerja sederhana tetapi mungkin kesulitan dengan dokumen yang lebih kompleks.`;
+            } else {
+                analysisHTML += `Kemampuan membaca perlu ditingkatkan. Anda sulit memahami memo, email, atau panduan kerja tertulis, yang dapat menghambat efektivitas kerja.`;
+            }
+            analysisHTML += `</p>`;
+            
+            // Determine weakest and strongest areas
+            const scores = [
+                { name: 'Listening', score: listeningScore },
+                { name: 'Structure', score: structureScore },
+                { name: 'Reading', score: readingScore }
+            ];
+            
+            scores.sort((a, b) => a.score - b.score);
+            const weakest = scores[0];
+            const strongest = scores[2];
+            
+            analysisHTML += `<h4>Rekomendasi Pengembangan:</h4>`;
+            analysisHTML += `<p><strong>Area Terlemah: ${weakest.name}</strong> - Fokuskan latihan pada area ini untuk meningkatkan kemampuan keseluruhan.</p>`;
+            analysisHTML += `<p><strong>Area Terkuat: ${strongest.name}</strong> - Pertahankan dan manfaatkan kelebihan ini dalam pekerjaan.</p>`;
+            
+            // Study recommendations
+            analysisHTML += `<h4>Rekomendasi Belajar:</h4>`;
+            analysisHTML += `<ul>`;
+            
+            if (listeningScore < 50) {
+                analysisHTML += `<li>Dengarkan podcast atau video berbahasa Inggris tentang topik kerja</li>`;
+                analysisHTML += `<li>Praktikkan mendengarkan instruksi dalam bahasa Inggris</li>`;
+            }
+            
+            if (structureScore < 50) {
+                analysisHTML += `<li>Pelajari tata bahasa Inggris dasar (tenses, preposisi, struktur kalimat)</li>`;
+                analysisHTML += `<li>Praktik menulis email dan dokumen kerja sederhana dalam bahasa Inggris</li>`;
+            }
+            
+            if (readingScore < 50) {
+                analysisHTML += `<li>Baca artikel atau dokumen kerja berbahasa Inggris secara rutin</li>`;
+                analysisHTML += `<li>Perbanyak kosa kata khususnya yang terkait dengan pekerjaan</li>`;
+            }
+            
+            analysisHTML += `<li>Ikuti kursus bahasa Inggris untuk karyawan jika tersedia</li>`;
+            analysisHTML += `<li>Gunakan aplikasi pembelajaran bahasa untuk latihan harian</li>`;
+            analysisHTML += `</ul>`;
+            
+            // Passing grade evaluation
+            analysisHTML += `<div class="${totalScore >= 420 ? 'passing-grade' : 'instructions'}" style="margin-top: 20px;">`;
+            if (totalScore >= 420) {
+                analysisHTML += `<p><strong>Status: Memenuhi Standar Kelulusan</strong></p>`;
+                analysisHTML += `<p>Kemampuan bahasa Inggris dasar Anda sudah memadai untuk lingkungan kerja.</p>`;
+            } else {
+                analysisHTML += `<p><strong>Status: Belum Memenuhi Standar Kelulusan</strong></p>`;
+                analysisHTML += `<p>Anda perlu meningkatkan kemampuan bahasa Inggris dasar untuk memenuhi kebutuhan lingkungan kerja.</p>`;
+            }
+            analysisHTML += `</div>`;
+            
+            analysisContainer.innerHTML = analysisHTML;
+        }
+
+        // Generate PDF report
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add content to PDF
+            doc.setFontSize(20);
+            doc.text('Laporan Hasil TOEFL ITP Prediction Test', 20, 30);
+            
+            doc.setFontSize(12);
+            doc.text(`Tanggal Test: ${new Date().toLocaleDateString('id-ID')}`, 20, 50);
+            doc.text(`Skor Total: ${document.getElementById('total-score').textContent}`, 20, 60);
+            
+            // Add scores
+            doc.text(`Listening: ${document.getElementById('listening-score').textContent}`, 20, 80);
+            doc.text(`Structure: ${document.getElementById('structure-score').textContent}`, 20, 90);
+            doc.text(`Reading: ${document.getElementById('reading-score').textContent}`, 20, 100);
+            
+            // Add analysis
+            const analysisText = document.getElementById('performance-analysis').innerText;
+            const splitText = doc.splitTextToSize(analysisText, 170);
+            doc.text(splitText, 20, 120);
+            
+            // Save the PDF
+            doc.save('hasil-toefl-itp-prediction.pdf');
+        }
+
+        // Reset test for retaking
+        function resetTest() {
+            // Reset state
+            state.answers = {
+                listening: [],
+                structure: [],
+                reading: []
+            };
+            
+            state.timers = {
+                listening: 15 * 60,
+                structure: 15 * 60,
+                reading: 25 * 60
+            };
+            
+            // Reset UI
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Reset timers display
+            document.getElementById('listening-timer').textContent = 'Waktu: 15:00';
+            document.getElementById('structure-timer').textContent = 'Waktu: 15:00';
+            document.getElementById('reading-timer').textContent = 'Waktu: 25:00';
+            
+            // Reset level indicators
+            document.querySelectorAll('.level-labels span').forEach(span => {
+                span.classList.remove('active');
+            });
+            
+            // Show intro section
+            showSection('intro');
+        }
+
+        // Initialize the application when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
